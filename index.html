@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CKD 分期計算器 (KDIGO)</title>
+<style>
+  :root{
+    --ink:#1f2a37;
+    --paper:#f7f5ef;
+    --line:#d8d2c2;
+    --accent:#2f6f5e;
+    --accent-soft:#e3ede9;
+    --mono: "IBM Plex Mono","SF Mono",Menlo,monospace;
+    --serif: "Source Serif Pro","Noto Serif TC",Georgia,serif;
+    --g1:#8bbf5a;
+    --g2:#f4d35e;
+    --g3:#f0a73c;
+    --g4:#e2574c;
+    --rec:#2f6f5e;
+    --excl:#b3463c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--serif);
+    background:var(--paper);
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 64px;
+  }
+  .sheet{
+    width:100%;
+    max-width:760px;
+  }
+  header{
+    border-bottom:3px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:28px;
+  }
+  header .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 6px;
+  }
+  header h1{
+    margin:0;
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  header p{
+    margin:8px 0 0;
+    font-size:14px;
+    color:#5b6573;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+  }
+  @media (max-width:560px){
+    .grid{grid-template-columns:1fr;}
+  }
+  fieldset{
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:18px 18px 14px;
+    margin:0;
+  }
+  legend{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+    padding:0 6px;
+  }
+  label{
+    display:block;
+    font-size:13px;
+    margin:12px 0 4px;
+    font-weight:600;
+  }
+  label:first-of-type{margin-top:0;}
+  input, select{
+    width:100%;
+    padding:9px 10px;
+    font-family:var(--serif);
+    font-size:15px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:#fff;
+    color:var(--ink);
+  }
+  input:focus, select:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 2px var(--accent-soft);
+  }
+  .radio-row{
+    display:flex;
+    gap:16px;
+    font-size:13px;
+    font-weight:400;
+    margin-top:6px;
+  }
+  .radio-row label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin:0;
+    font-weight:400;
+    cursor:pointer;
+  }
+  .radio-row input[type="radio"]{width:auto;}
+  .acr-block{margin-top:14px;}
+
+  .comorbid-fieldset{
+    margin-top:20px;
+  }
+  .checkbox-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px 18px;
+  }
+  @media (max-width:560px){
+    .checkbox-grid{grid-template-columns:1fr;}
+  }
+  .cb{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:14px;
+    font-weight:400;
+    margin:0;
+    padding:5px 0;
+    cursor:pointer;
+  }
+  .cb input[type="checkbox"]{
+    width:16px;
+    height:16px;
+    flex:0 0 auto;
+    accent-color:var(--accent);
+    cursor:pointer;
+  }
+  .sub-block{
+    margin-top:8px;
+    margin-left:24px;
+    padding-left:12px;
+    border-left:2px solid var(--accent-soft);
+  }
+  .sub-block .cb{font-size:13px; color:#4b5563;}
+  .hidden{display:none;}
+
+  .result{
+    margin-top:28px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    transition:background-color 0.4s ease;
+  }
+  .result-top{
+    padding:22px 22px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .result-stage{
+    font-family:var(--mono);
+    font-size:46px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    line-height:1;
+  }
+  .result-meta{
+    text-align:right;
+    font-size:13px;
+    line-height:1.5;
+  }
+  .result-meta .lab{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:#5b6573;
+  }
+  .result-desc{
+    padding:12px 22px 18px;
+    border-top:1px solid rgba(0,0,0,0.08);
+    font-size:14px;
+  }
+  .result-desc .risk-label{
+    font-weight:700;
+  }
+
+  .drug-result{
+    margin-top:18px;
+    background:#fff;
+  }
+  .drug-result .lab{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  .drug-line{
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .drug-line:last-child{border-bottom:none;}
+  .drug-name{
+    font-weight:700;
+    font-size:15px;
+    margin-right:10px;
+  }
+  .drug-status{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:2px 8px;
+    border-radius:3px;
+  }
+  .status-recommended{
+    background:var(--accent-soft);
+    color:var(--rec);
+  }
+  .status-excluded{
+    background:#f6e4e1;
+    color:var(--excl);
+  }
+  .drug-reason{
+    font-size:12.5px;
+    color:#5b6573;
+    margin-top:4px;
+  }
+  .drug-detail{
+    margin-top:8px;
+    padding-top:8px;
+    border-top:1px dashed var(--line);
+    font-size:13px;
+    line-height:1.6;
+  }
+  .drug-detail .dd-label{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:block;
+    margin-bottom:4px;
+  }
+  .drug-detail .dd-note{
+    color:#5b6573;
+    margin-top:8px;
+  }
+  .drug-detail .dd-note .dd-label{color:#8a5a14;}
+  .dd-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+  .dd-list li{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    padding:3px 0;
+  }
+  .dd-list.has-checkbox li{cursor:pointer;}
+  .dd-list .dd-check{
+    flex:0 0 auto;
+    width:15px;
+    height:15px;
+    margin-top:2px;
+    accent-color:var(--accent);
+    cursor:pointer;
+  }
+  .dd-list .dd-bullet{
+    flex:0 0 auto;
+    color:var(--accent);
+  }
+  .dd-list span.dd-text{flex:1;}
+
+  .sglt2-prompt{
+    margin-top:10px;
+    padding:12px;
+    background:var(--accent-soft);
+    border-radius:3px;
+  }
+  .sglt2-prompt .prompt-q{
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  .sglt2-toggle{
+    display:flex;
+    gap:8px;
+  }
+  .sglt2-toggle button{
+    flex:1;
+    padding:7px 10px;
+    font-family:var(--serif);
+    font-size:13px;
+    border:1px solid var(--accent);
+    border-radius:3px;
+    background:#fff;
+    color:var(--accent);
+    cursor:pointer;
+  }
+  .sglt2-toggle button.active{
+    background:var(--accent);
+    color:#fff;
+  }
+  .nhi-criteria{
+    margin-top:10px;
+    padding:10px 12px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:3px;
+    font-size:12.5px;
+    line-height:1.7;
+    color:#3a4150;
+  }
+  .nhi-criteria h4{
+    margin:0 0 6px;
+    font-size:12px;
+    color:var(--accent);
+  }
+  .nhi-criteria .nhi-sec{margin-top:8px;}
+  .nhi-criteria .nhi-sec:first-child{margin-top:0;}
+  .nhi-ol{
+    margin:6px 0 0;
+    padding-left:0;
+    list-style:none;
+    counter-reset:nhiCounter;
+  }
+  .nhi-ol > li{
+    counter-increment:nhiCounter;
+    margin:4px 0;
+    padding-left:1.6em;
+    position:relative;
+  }
+  .nhi-ol > li::before{
+    content:"(" counter(nhiCounter) ")";
+    position:absolute;
+    left:0;
+    color:var(--accent);
+  }
+  .nhi-ol-roman{
+    margin:4px 0 0;
+    padding-left:0;
+    list-style:none;
+    counter-reset:nhiRoman;
+  }
+  .nhi-ol-roman > li{
+    counter-increment:nhiRoman;
+    margin:3px 0;
+    padding-left:1.8em;
+    position:relative;
+  }
+  .nhi-ol-roman > li::before{
+    content:counter(nhiRoman, lower-roman) ".";
+    position:absolute;
+    left:0;
+    color:#8a8f99;
+  }
+  .drug-none{
+    font-weight:700;
+    font-size:15px;
+    color:var(--excl);
+    padding:6px 0;
+  }
+  .adjunct-block{
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+  .adjunct-label{
+    color:#8a8f99 !important;
+    margin-bottom:8px;
+  }
+  .adjunct-line{
+    padding:6px 0;
+    font-size:14px;
+  }
+  .adjunct-line label{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    margin:0;
+    font-weight:400;
+    cursor:pointer;
+  }
+  .adjunct-line input[type="checkbox"]{
+    width:15px;
+    height:15px;
+    flex:0 0 auto;
+    margin-top:2px;
+    accent-color:#8a8f99;
+    cursor:pointer;
+  }
+  .adjunct-note{
+    margin:6px 0 0 23px;
+    font-size:12px;
+    color:#8a8f99;
+    line-height:1.6;
+  }
+  .drug-caution{
+    margin-top:10px;
+    padding:10px 12px;
+    background:#fdf3e0;
+    border:1px solid #f0a73c;
+    border-radius:3px;
+    font-size:13px;
+    color:#8a5a14;
+  }
+
+  .placeholder{
+    margin-top:28px;
+    border:1px dashed var(--line);
+    border-radius:4px;
+    padding:24px;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:#9aa1ab;
+  }
+  .summary-box{
+    margin-top:18px;
+    border:1px solid var(--accent);
+    border-radius:4px;
+    padding:14px 16px;
+    background:var(--accent-soft);
+  }
+  .summary-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-top:6px;
+  }
+  .summary-text{
+    flex:1;
+    font-family:var(--mono);
+    font-size:13px;
+    line-height:1.5;
+    color:var(--ink);
+    word-break:break-word;
+  }
+  .copy-btn{
+    flex:0 0 auto;
+    padding:7px 14px;
+    font-family:var(--serif);
+    font-size:13px;
+    font-weight:600;
+    border:1px solid var(--accent);
+    border-radius:3px;
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+  }
+  .copy-btn:hover{opacity:0.9;}
+  .footnote{
+    margin-top:20px;
+    font-size:12px;
+    color:#8a8f99;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <p class="eyebrow">CKD Staging &amp; Therapy · KDIGO 2012 / 2024</p>
+    <h1>慢性腎臟病分期與藥物建議計算器</h1>
+    <p>輸入基本資料、檢驗數值與合併症，依 KDIGO 指引判定 GFR / 白蛋白尿分期、預後風險顏色，並提供藥物使用建議。</p>
+  </header>
+
+  <div class="grid">
+    <fieldset>
+      <legend>腎功能 (Cockcroft-Gault)</legend>
+      <label for="age">年齡 (歲)</label>
+      <input type="number" id="age" min="1" max="120" placeholder="例如 65">
+
+      <label>性別</label>
+      <div class="radio-row">
+        <label><input type="radio" name="sex" value="male" checked> 男性</label>
+        <label><input type="radio" name="sex" value="female"> 女性</label>
+      </div>
+
+      <label for="weight">體重 (kg)</label>
+      <input type="number" id="weight" min="1" step="0.1" placeholder="例如 60">
+
+      <label for="creatinine">血清 Creatinine (mg/dL)</label>
+      <input type="number" id="creatinine" min="0.1" step="0.01" placeholder="例如 1.0">
+    </fieldset>
+
+    <fieldset>
+      <legend>白蛋白尿 (UACR)</legend>
+      <label>輸入單位</label>
+      <div class="radio-row">
+        <label><input type="radio" name="acrUnit" value="mgg" checked> mg/g</label>
+        <label><input type="radio" name="acrUnit" value="mgmmol"> mg/mmol</label>
+      </div>
+
+      <div class="acr-block">
+        <label for="acr">UACR 數值</label>
+        <input type="number" id="acr" min="0" step="0.1" placeholder="例如 25">
+      </div>
+    </fieldset>
+  </div>
+
+  <fieldset class="comorbid-fieldset">
+    <legend>合併症評估</legend>
+    <div class="checkbox-grid">
+      <label class="cb"><input type="checkbox" id="cm_hf"> 心衰竭 (HF)</label>
+      <label class="cb"><input type="checkbox" id="cm_htn"> 高血壓 (HTN)</label>
+      <label class="cb"><input type="checkbox" id="cm_t1dm"> 第一型糖尿病 (T1DM)</label>
+      <label class="cb"><input type="checkbox" id="cm_t2dm"> 第二型糖尿病 (T2DM)</label>
+      <label class="cb"><input type="checkbox" id="cm_adpkd"> ADPKD (自體顯性多囊腎)</label>
+      <label class="cb"><input type="checkbox" id="cm_uti"> 泌尿道感染 (UTI)</label>
+      <label class="cb"><input type="checkbox" id="cm_hypo"> 有症狀低血壓</label>
+      <label class="cb"><input type="checkbox" id="cm_ras"> 腎動脈狹窄 (RAS)</label>
+      <label class="cb"><input type="checkbox" id="cm_hyperk"> 難治型高血鉀</label>
+    </div>
+    <div id="t2dmSub" class="sub-block hidden">
+      <label class="cb"><input type="checkbox" id="cm_maxAceiArb"> 已使用最大劑量 ACEi/ARB</label>
+      <label class="cb"><input type="checkbox" id="cm_maxMetSglt2"> 已使用最大劑量 Metformin 與 SGLT2</label>
+    </div>
+  </fieldset>
+
+  <div id="placeholder" class="placeholder">輸入完整數值後，下方將顯示分期結果與藥物建議</div>
+
+  <div id="result" class="result hidden">
+    <div class="result-top">
+      <div class="result-stage" id="stageLabel">G1A1</div>
+      <div class="result-meta">
+        <div class="lab">CrCl (Cockcroft-Gault)</div>
+        <div id="crclValue">—</div>
+        <div class="lab" style="margin-top:6px;">UACR</div>
+        <div id="acrValue">—</div>
+      </div>
+    </div>
+    <div class="result-desc">
+      <span class="risk-label" id="riskLabel">—</span><br>
+      <span id="descText"></span>
+    </div>
+  </div>
+
+  <div id="drugResult" class="result drug-result hidden">
+    <div class="result-desc">
+      <div class="lab" style="margin-bottom:10px;">藥物使用建議</div>
+      <div id="drugList"></div>
+      <div class="adjunct-block">
+        <div class="lab adjunct-label">輔助／低證據等級選項</div>
+        <div id="adjunctList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="summaryBox" class="summary-box hidden">
+    <span class="lab">病歷摘要（勾選項目自動生成）</span>
+    <div class="summary-row">
+      <span id="summaryText" class="summary-text"></span>
+      <button type="button" id="copyBtn" class="copy-btn" onclick="copySummary()">複製</button>
+    </div>
+  </div>
+
+  <p class="footnote">
+    本工具使用 Cockcroft-Gault 公式估算腎功能 (CrCl = [(140-年齡) × 體重(kg) × (0.85 女性)] / (72 × Cr))，僅供臨床參考；分期建議仍應以標準化 eGFR (如 CKD-EPI) 與重複檢測之 UACR 為準。配色依據 KDIGO 2012 CKD 預後風險分類 (綠/黃/橙/紅)。藥物建議規則為使用者自訂之簡化邏輯，不取代臨床指引與專業判斷，所有建議用藥仍須評估腎功能調整劑量與個別禁忌症。
+  </p>
+</div>
+
+<script>
+function getComorbidities(){
+  return {
+    hf: document.getElementById('cm_hf').checked,
+    htn: document.getElementById('cm_htn').checked,
+    t1dm: document.getElementById('cm_t1dm').checked,
+    t2dm: document.getElementById('cm_t2dm').checked,
+    adpkd: document.getElementById('cm_adpkd').checked,
+    uti: document.getElementById('cm_uti').checked,
+    hypo: document.getElementById('cm_hypo').checked,
+    ras: document.getElementById('cm_ras').checked,
+    hyperk: document.getElementById('cm_hyperk').checked,
+    maxAceiArb: document.getElementById('cm_maxAceiArb').checked,
+    maxMetSglt2: document.getElementById('cm_maxMetSglt2').checked
+  };
+}
+
+const DRUG_INFO = {
+  'ACEi/ARB': {
+    items: [
+      { text: 'Losartan 最高 100mg QD', short: 'Losartan 100mg QD' },
+      { text: 'Valsartan 最高 320mg QD', short: 'Valsartan 320mg QD' },
+      { text: 'Telmisartan 最高 80mg QD', short: 'Telmisartan 80mg QD' },
+      { text: 'Irbesartan 最高 300mg QD', short: 'Irbesartan 300mg QD' }
+    ],
+    checkable: true,
+    note: '腎功能下降不需因 eGFR 降低而預先減量 ACEi/ARB（KDIGO 明確強調）；劑量調整主要依血壓、血鉀、肌酸酐反應而定'
+  },
+  'SGLT2 抑制劑': {
+    items: [
+      { text: 'Dapagliflozin 10mg QD', short: 'Dapagliflozin 10mg QD' },
+      { text: 'Empagliflozin 10mg QD', short: 'Empagliflozin 10mg QD' }
+    ],
+    checkable: true,
+    note: '固定劑量，不需因腎功能調整',
+    paymentKey: 'sglt2'
+  },
+  'GLP-1RA': {
+    items: [
+      { text: 'Semaglutide（注射）：起始 0.25mg 皮下注射每週一次，逐步 titrate 至 1.0mg 或 2.0mg 每週一次（SUSTAIN/FLOW trial 劑量）', short: 'Semaglutide SC' },
+      { text: 'Semaglutide（口服）：起始 3mg QD，可 titrate 至 7mg 或 14mg QD', short: 'Semaglutide PO' },
+      { text: 'Dulaglutide：0.75-1.5mg SC QW，可增至 4.5mg', short: 'Dulaglutide SC QW' },
+      { text: 'Liraglutide：0.6mg QD，titrate 至 1.8mg QD', short: 'Liraglutide QD' }
+    ],
+    checkable: true,
+    note: '',
+    paymentKey: 'glp1'
+  }
+};
+
+const FINERENONE_K_MONITORING = [
+  'K⁺ ≤4.8 mmol/L：可開始或繼續 finerenone；若原為 10mg 且耐受可增至 20mg QD',
+  'K⁺ 4.9-5.5 mmol/L：繼續目前劑量（10 或 20mg），每 4 個月監測血鉀',
+  'K⁺ ＞5.5 mmol/L：暫停 finerenone；待血鉀恢復 ≤5.5 後，以 10mg QD 重新開始'
+];
+
+const SGLT2_NHI_CRITERIA = `
+  <div class="nhi-sec">
+    <h4>1. 慢性收縮性心衰竭</h4>
+    (1) LVEF≦40%：NYHA 分級第二至四級；左心室收縮功能不全（初次使用須檢附一年內標準心臟功能檢查 LVEF 數值）；經 ACEI 或 ARB 穩定劑量治療，並合併 β-阻斷劑最大可耐受劑量已達 4 週以上，或因禁忌無法使用 β-阻斷劑，仍有心衰竭症狀者。<br>
+    (2) 41%≦LVEF≦49%：同上條件，另須符合過去曾有心臟衰竭住院病史或經心臟專科醫師診斷為心衰竭者。
+  </div>
+  <div class="nhi-sec">
+    <h4>2. 慢性腎臟病</h4>
+    限用於參加「初期慢性腎臟病照護整合方案」或「Pre-ESRD 之病人照護與衛教計畫」之病人，應完全符合下列條件：
+    <ol class="nhi-ol">
+      <li>接受 dapagliflozin 或 empagliflozin 治療前應穩定接受最大耐受劑量的 ACEI 或 ARB 至少 4 週。</li>
+      <li>起始治療 eGFR ≧25 且 ≦60 mL/min/1.73m²。</li>
+      <li>uACR ≧200 且 ≦5000 mg/g。</li>
+      <li>須排除有以下任一情形：
+        <ol class="nhi-ol-roman">
+          <li>第1型糖尿病。</li>
+          <li>已知為多囊腎、紅斑性狼瘡相關腎病，或抗中性粒細胞胞漿抗體（ANCA）相關血管炎。</li>
+          <li>六個月內接受化療/免疫抑制治療或其他原發性或繼發性腎臟疾病的免疫治療。</li>
+          <li>器官移植病史。</li>
+          <li>急性心肌梗塞、不穩定型心絞痛、中風或12週內短暫性腦缺血發作。</li>
+          <li>12週內冠狀動脈血運重建術。</li>
+        </ol>
+      </li>
+      <li>使用後 eGFR 下降至 &lt;15 mL/min/1.73m²，應予停藥。</li>
+    </ol>
+  </div>
+  <div class="nhi-sec">
+    <h4>3. 處方限制</h4>
+    每日最多處方 1 粒。
+  </div>
+`;
+
+const GLP1_NHI_CRITERIA = `
+  <div class="nhi-sec">
+    <h4>1. 適用對象（109/5/1）</h4>
+    限用於已接受過最大耐受劑量的 metformin 及/或 sulfonylurea 類藥物，且併用下列藥品之一持續 6 個月之後，HbA1c 仍高於 8.5% 以上之第二型糖尿病患者：
+    <ol class="nhi-ol">
+      <li>SGLT-2 抑制劑</li>
+      <li>DPP-4 抑制劑</li>
+      <li>SGLT-2 抑制劑合併 DPP-4 抑制劑複方藥品</li>
+      <li>Insulin</li>
+    </ol>
+  </div>
+  <div class="nhi-sec">
+    <h4>2. 併用條件</h4>
+    當患者已接受前述口服降血糖藥物，及/或基礎胰島素治療仍未達理想血糖控制時，與口服降血糖藥物及/或基礎胰島素併用。
+  </div>
+  <div class="nhi-sec">
+    <h4>3. 重大心血管事件病人（109/12/1）</h4>
+    發生重大心血管事件，如心肌梗塞、接受冠狀動脈或其他動脈血管再通術（revascularization）、動脈硬化相關之缺血性腦中風等之病人，於接受過最大耐受劑量的 metformin 後，仍無法理想控制血糖之第二型糖尿病患者，可考慮不須使用其他口服降血糖藥品而考慮使用 liraglutide 或 dulaglutide 或 semaglutide。
+  </div>
+  <div class="nhi-sec">
+    <h4>4. 併用限制</h4>
+    本藥品不得與 DPP-4 抑制劑、SGLT-2 抑制劑併用。
+  </div>
+  <div class="nhi-sec">
+    <h4>5. 過渡條款（109/8/1）</h4>
+    109 年 5 月 1 日前已依生效前之給付規定使用本類藥物之病人，得繼續使用原藥物至醫師更新其處方內容。
+  </div>
+`;
+
+const PAYMENT_PROMPTS = {
+  sglt2: { title: 'SGLT2 抑制劑健保給付條件（dapagliflozin／empagliflozin）', criteria: () => SGLT2_NHI_CRITERIA },
+  glp1: { title: 'GLP-1RA 健保給付條件', criteria: () => GLP1_NHI_CRITERIA }
+};
+
+function drugIdSafe(drug){
+  return drug.replace(/[^a-zA-Z0-9]/g, '');
+}
+
+function renderPaymentPrompt(key){
+  const cfg = PAYMENT_PROMPTS[key];
+  return `<div class="sglt2-prompt">
+    <div class="prompt-q">使用此類藥物：自費或健保？</div>
+    <div class="sglt2-toggle" data-key="${key}">
+      <button type="button" data-pay="cash" onclick="setPayment('${key}','cash')">自費</button>
+      <button type="button" data-pay="nhi" onclick="setPayment('${key}','nhi')">健保</button>
+    </div>
+    <div id="nhiCriteria_${key}" class="nhi-criteria hidden">
+      <h4>${cfg.title}</h4>
+      ${cfg.criteria()}
+    </div>
+  </div>`;
+}
+
+const paymentState = {};
+
+function setPayment(key, mode){
+  paymentState[key] = mode;
+  const toggle = document.querySelector(`.sglt2-toggle[data-key="${key}"]`);
+  if(toggle){
+    toggle.querySelectorAll('button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.pay === mode);
+    });
+  }
+  const criteria = document.getElementById(`nhiCriteria_${key}`);
+  if(criteria){
+    criteria.classList.toggle('hidden', mode !== 'nhi');
+  }
+  updateSummary();
+}
+
+function toggleFineK(checked){
+  const block = document.getElementById('fineKBlock');
+  if(block) block.classList.toggle('hidden', !checked);
+}
+
+let currentStage = null;
+
+function updateSummary(){
+  const box = document.getElementById('summaryBox');
+  if(!box) return;
+  if(!currentStage){
+    box.classList.add('hidden');
+    return;
+  }
+  const checks = document.querySelectorAll('.dd-check:checked');
+  if(checks.length === 0){
+    box.classList.add('hidden');
+    return;
+  }
+  const parts = [];
+  checks.forEach(cb=>{
+    let short = cb.dataset.short;
+    const key = cb.dataset.drugkey;
+    if(key && paymentState[key]){
+      short += paymentState[key] === 'cash' ? ' (self-paid)' : ' (NHI)';
+    }
+    parts.push(short);
+  });
+  const text = `Chronic kidney disease, stage ${currentStage}, s/p ${parts.join(', ')}`;
+  box.classList.remove('hidden');
+  document.getElementById('summaryText').textContent = text;
+}
+
+function copySummary(){
+  const text = document.getElementById('summaryText').textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('copyBtn');
+    const original = btn.textContent;
+    btn.textContent = '已複製';
+    setTimeout(()=>{ btn.textContent = original; }, 1500);
+  });
+}
+
+const ADJUNCT_DRUGS = [
+  {
+    key: 'kremezin',
+    name: 'Kremezin 2g TID（尿素吸附劑）',
+    short: 'Kremezin 2g TID',
+    notes: [
+      '自費',
+      'eGFR 20-70 之間使用效果較明顯'
+    ]
+  },
+  {
+    key: 'pentoxifylline',
+    name: 'Pentoxifylline 100mg TID',
+    short: 'Pentoxifylline 100mg TID',
+    notes: [
+      '糖尿病（尤其 T2DM）+ UACR 處於 A2 或 A3 才能用',
+      '若病人有出血傾向或併用 warfarin 謹慎使用',
+      'eGFR &lt;30 需減量'
+    ]
+  },
+  {
+    key: 'ketosteril',
+    name: 'Keosteril 4-8 tab TID（酮酸胺基酸）',
+    short: 'Ketosteril 4-8tab TID',
+    notes: [
+      '限慢性腎衰竭病患行低蛋白飲食治療，連續三個月，每個月之腎絲球過濾率 eGFR ≦15mL 未接受透析治療，每日至多使用六顆',
+      '使用時應每兩個月檢查一次，eGFR ≧25 時，或服用期間發生體重減輕 &gt;5% 或血清白蛋白降低 &gt;5% 之情況或病人不遵守低蛋白飲食時，應即停藥',
+      '本品不得用於透析及換腎病患，並不得做為一般營養補充劑',
+      '使用本品時不得與同類品製劑（例如 Amiyu）同時處方'
+    ]
+  }
+];
+
+function renderAdjuncts(){
+  const el = document.getElementById('adjunctList');
+  el.innerHTML = ADJUNCT_DRUGS.map((d, idx) => `
+    <div class="adjunct-line">
+      <label>
+        <input type="checkbox" class="dd-check" id="adj_${idx}" data-short="${d.short}" onchange="updateSummary(); toggleAdjunctNote(${idx}, this.checked)">
+        <span>${d.name}</span>
+      </label>
+      <div id="adjNote_${idx}" class="adjunct-note hidden">
+        ${d.notes.map((n,i)=>`(${i+1}) ${n}`).join('<br>')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleAdjunctNote(idx, checked){
+  const note = document.getElementById(`adjNote_${idx}`);
+  if(note) note.classList.toggle('hidden', !checked);
+}
+
+function getFinerenoneDose(crcl){
+  return crcl >= 60 ? '20mg QD' : '10mg QD';
+}
+
+function renderBulletList(items, idPrefix, checkable, drugKey){
+  const lis = items.map((item, i) => {
+    const text = typeof item === 'string' ? item : item.text;
+    const short = typeof item === 'string' ? item : item.short;
+    if(checkable){
+      return `<li><input type="checkbox" class="dd-check" id="${idPrefix}_${i}" data-short="${short.replace(/"/g,'&quot;')}" data-drugkey="${drugKey||''}" onchange="updateSummary()"><span class="dd-text">${text}</span></li>`;
+    }
+    return `<li><span class="dd-bullet">•</span><span class="dd-text">${text}</span></li>`;
+  }).join('');
+  return `<ul class="dd-list${checkable ? ' has-checkbox' : ''}">${lis}</ul>`;
+}
+
+
+function renderDrugs(gCat, aCat, crcl, c){
+  const listEl = document.getElementById('drugList');
+  listEl.innerHTML = '';
+  Object.keys(paymentState).forEach(k => delete paymentState[k]);
+
+  if(gCat === 'G5'){
+    listEl.innerHTML = '<div class="drug-none">不建議新增任何藥物（G5）</div>';
+    renderAdjuncts();
+    return;
+  }
+
+  const reasons = {};
+  const excluded = {};
+  const addRec = (d,r) => { (reasons[d] = reasons[d]||[]).push(r); };
+  const addExcl = (d,r) => { (excluded[d] = excluded[d]||[]).push(r); };
+
+  if(aCat==='A2' || aCat==='A3'){
+    addRec('ACEi/ARB', `白蛋白尿 ${aCat}`);
+    addRec('SGLT2 抑制劑', `白蛋白尿 ${aCat}`);
+  }
+  if(c.hf){
+    addRec('ACEi/ARB','心衰竭');
+    addRec('SGLT2 抑制劑','心衰竭');
+  }
+  if(c.htn) addRec('ACEi/ARB','高血壓');
+  if(c.t2dm) addRec('SGLT2 抑制劑','第二型糖尿病');
+  if(aCat==='A3' && c.t2dm && c.maxAceiArb){
+    addRec('Finerenone','A3 + 第二型糖尿病 + 已達最大劑量 ACEi/ARB');
+  }
+  if(c.t2dm && c.maxMetSglt2){
+    addRec('GLP-1RA','第二型糖尿病 + 已達最大劑量 Metformin 與 SGLT2');
+  }
+  if(c.adpkd) addRec('Tolvaptan','ADPKD');
+
+  if(c.t1dm) addExcl('SGLT2 抑制劑','第一型糖尿病');
+  if(c.adpkd) addExcl('SGLT2 抑制劑','ADPKD');
+  if(c.uti) addExcl('SGLT2 抑制劑','泌尿道感染');
+  if(c.hypo) addExcl('ACEi/ARB','有症狀低血壓');
+  if(c.ras) addExcl('ACEi/ARB','腎動脈狹窄（禁忌）');
+  if(crcl < 20) addExcl('SGLT2 抑制劑','CrCl < 20');
+
+  const allDrugs = [...new Set([...Object.keys(reasons), ...Object.keys(excluded)])];
+
+  if(allDrugs.length === 0){
+    listEl.innerHTML = '<div class="drug-none" style="color:#8a8f99;">目前無特定藥物建議</div>';
+  } else {
+    allDrugs.forEach(drug=>{
+      let html = '';
+      if(excluded[drug]){
+        const isRAS = excluded[drug].some(r=>r.includes('禁忌'));
+        const isEgfr = excluded[drug].some(r=>r.includes('CrCl'));
+        let statusText = '不建議使用';
+        if(isRAS) statusText = '禁用';
+        if(isEgfr && drug==='SGLT2 抑制劑') statusText = '不啟用';
+        html = `<div class="drug-line">
+          <span class="drug-name">${drug}</span>
+          <span class="drug-status status-excluded">${statusText}</span>
+          <div class="drug-reason">原因：${excluded[drug].join('、')}</div>
+          ${reasons[drug] ? `<div class="drug-reason" style="opacity:0.6;">（原適應症：${reasons[drug].join('、')}，因上述原因不予使用）</div>` : ''}
+        </div>`;
+      } else {
+        let detailHtml = '';
+        if(drug === 'Finerenone'){
+          const dose = getFinerenoneDose(crcl);
+          const fineShort = `Finerenone ${dose}`;
+          detailHtml = `<div class="drug-detail">
+            <span class="dd-label">建議起始劑量（依 CrCl ${crcl.toFixed(1)} mL/min）</span>
+            <ul class="dd-list has-checkbox">
+              <li><input type="checkbox" class="dd-check" id="fine_0" data-short="${fineShort}" onchange="updateSummary(); toggleFineK(this.checked)"><span class="dd-text">${dose}（eGFR ≥60: 20mg QD；eGFR 25-59: 10mg QD）</span></li>
+            </ul>
+            <div id="fineKBlock" class="dd-note hidden">
+              <span class="dd-label">血鉀監測流程</span>
+              ${renderBulletList(FINERENONE_K_MONITORING, 'fineK', false)}
+            </div>
+          </div>`;
+        } else if(DRUG_INFO[drug]){
+          const info = DRUG_INFO[drug];
+          const listHtml = renderBulletList(info.items, drugIdSafe(drug), info.checkable, info.paymentKey);
+          let promptHtml = '';
+          if(info.paymentKey) promptHtml = renderPaymentPrompt(info.paymentKey);
+          detailHtml = `<div class="drug-detail">
+            <span class="dd-label">建議藥物與劑量</span>
+            ${listHtml}
+            ${info.note ? `<div class="dd-note"><span class="dd-label">注意事項</span>${info.note}</div>` : ''}
+            ${promptHtml}
+          </div>`;
+        }
+        html = `<div class="drug-line">
+          <span class="drug-name">${drug}</span>
+          <span class="drug-status status-recommended">建議使用</span>
+          <div class="drug-reason">適應症：${reasons[drug].join('、')}</div>
+          ${detailHtml}
+        </div>`;
+      }
+      listEl.insertAdjacentHTML('beforeend', html);
+    });
+  }
+
+  if(c.hyperk){
+    const kDrugs = ['ACEi/ARB','Finerenone'].filter(d => reasons[d] && !excluded[d]);
+    if(kDrugs.length){
+      listEl.insertAdjacentHTML('beforeend',
+        `<div class="drug-caution">⚠ 合併難治型高血鉀：使用 ${kDrugs.join('、')} 須密切監測血鉀</div>`);
+    }
+  }
+
+  renderAdjuncts();
+}
+
+function calc(){
+  const age = parseFloat(document.getElementById('age').value);
+  const weight = parseFloat(document.getElementById('weight').value);
+  const cr = parseFloat(document.getElementById('creatinine').value);
+  const acrRaw = parseFloat(document.getElementById('acr').value);
+  const sex = document.querySelector('input[name="sex"]:checked').value;
+  const acrUnit = document.querySelector('input[name="acrUnit"]:checked').value;
+
+  const resultEl = document.getElementById('result');
+  const drugResultEl = document.getElementById('drugResult');
+  const placeholderEl = document.getElementById('placeholder');
+
+  if(isNaN(age) || isNaN(weight) || isNaN(cr) || isNaN(acrRaw) || cr <= 0 || weight <= 0 || age <= 0){
+    resultEl.classList.add('hidden');
+    drugResultEl.classList.add('hidden');
+    placeholderEl.classList.remove('hidden');
+    currentStage = null;
+    document.getElementById('summaryBox').classList.add('hidden');
+    return;
+  }
+
+  let crcl = ((140 - age) * weight) / (72 * cr);
+  if(sex === 'female') crcl *= 0.85;
+
+  const acrMgG = acrUnit === 'mgmmol' ? acrRaw * 8.84 : acrRaw;
+
+  let gCat, gDesc;
+  if(crcl >= 90){ gCat='G1'; gDesc='正常或偏高'; }
+  else if(crcl >= 60){ gCat='G2'; gDesc='輕度下降'; }
+  else if(crcl >= 45){ gCat='G3a'; gDesc='輕至中度下降'; }
+  else if(crcl >= 30){ gCat='G3b'; gDesc='中至重度下降'; }
+  else if(crcl >= 15){ gCat='G4'; gDesc='嚴重下降'; }
+  else { gCat='G5'; gDesc='腎衰竭'; }
+
+  let aCat, aDesc;
+  if(acrMgG < 30){ aCat='A1'; aDesc='正常至輕度增加'; }
+  else if(acrMgG <= 300){ aCat='A2'; aDesc='中度增加'; }
+  else { aCat='A3'; aDesc='重度增加'; }
+
+  const riskMap = {
+    G1:  {A1:'g1', A2:'g2', A3:'g3'},
+    G2:  {A1:'g1', A2:'g2', A3:'g3'},
+    G3a: {A1:'g2', A2:'g3', A3:'g4'},
+    G3b: {A1:'g3', A2:'g4', A3:'g4'},
+    G4:  {A1:'g4', A2:'g4', A3:'g4'},
+    G5:  {A1:'g4', A2:'g4', A3:'g4'}
+  };
+  const riskNames = {
+    g1: '低風險',
+    g2: '中度風險',
+    g3: '高風險',
+    g4: '極高風險'
+  };
+
+  const riskKey = riskMap[gCat][aCat];
+
+  resultEl.classList.remove('hidden');
+  drugResultEl.classList.remove('hidden');
+  placeholderEl.classList.add('hidden');
+  resultEl.style.backgroundColor = `var(--${riskKey})`;
+
+  document.getElementById('stageLabel').textContent = `${gCat}${aCat}`;
+  document.getElementById('crclValue').textContent = `${crcl.toFixed(1)} mL/min`;
+  document.getElementById('acrValue').textContent =
+    `${acrMgG.toFixed(1)} mg/g (輸入值: ${acrRaw} ${acrUnit==='mgmmol'?'mg/mmol':'mg/g'})`;
+  document.getElementById('riskLabel').textContent = `${riskNames[riskKey]}（KDIGO）`;
+  document.getElementById('descText').textContent =
+    `GFR 分期 ${gCat}：${gDesc}（CrCl ${crcl.toFixed(1)} mL/min）；白蛋白尿分期 ${aCat}：${aDesc}（UACR ${acrMgG.toFixed(1)} mg/g）`;
+
+  currentStage = `${gCat}${aCat}`;
+  renderDrugs(gCat, aCat, crcl, getComorbidities());
+  updateSummary();
+}
+
+document.getElementById('cm_t2dm').addEventListener('change', function(){
+  const sub = document.getElementById('t2dmSub');
+  if(this.checked){
+    sub.classList.remove('hidden');
+  } else {
+    sub.classList.add('hidden');
+    document.getElementById('cm_maxAceiArb').checked = false;
+    document.getElementById('cm_maxMetSglt2').checked = false;
+  }
+  calc();
+});
+
+document.querySelectorAll('input, select').forEach(el=>{
+  el.addEventListener('input', calc);
+  el.addEventListener('change', calc);
+});
+</script>
+</body>
+</html>
