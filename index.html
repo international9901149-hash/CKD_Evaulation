@@ -474,6 +474,94 @@
     color:#8a8f99;
     line-height:1.6;
   }
+  .ref-block{
+    margin-top:28px;
+    padding-top:18px;
+    border-top:3px solid var(--ink);
+  }
+  .ref-block > .lab{
+    margin-bottom:10px;
+  }
+  .ref-item{
+    border:1px solid var(--line);
+    border-radius:4px;
+    margin-bottom:8px;
+    background:#fff;
+    overflow:hidden;
+  }
+  .ref-item summary{
+    list-style:none;
+    cursor:pointer;
+    padding:12px 14px;
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:15px;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .ref-item summary::-webkit-details-marker{display:none;}
+  .ref-item summary .ref-caret{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--accent);
+    transition:transform 0.15s ease;
+    flex-shrink:0;
+  }
+  .ref-item[open] summary .ref-caret{transform:rotate(90deg);}
+  .ref-item summary:hover{background:var(--accent-soft);}
+  .ref-body{
+    padding:0 14px 14px;
+    border-top:1px solid var(--line);
+  }
+  .ref-body .dd-label{
+    display:block;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.06em;
+    color:#8a8f99;
+    text-transform:uppercase;
+    margin:12px 0 6px;
+  }
+  .ref-body .dd-label:first-child{margin-top:12px;}
+  .ref-body ul.dd-list{
+    margin:0;
+    padding-left:0;
+    list-style:none;
+  }
+  .ref-body ul.dd-list li{
+    padding:3px 0;
+    font-size:13.5px;
+  }
+  .ref-body ul.dd-list li .dd-bullet{
+    color:var(--accent);
+    margin-right:6px;
+  }
+  .ref-status{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:10px;
+    margin-left:8px;
+    flex-shrink:0;
+  }
+  .ref-status.covered{
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .ref-status.cash{
+    background:#f6e6c8;
+    color:#8a5a1f;
+  }
+  .ref-note{
+    font-size:12.5px;
+    color:#5b6573;
+    margin-top:8px;
+    line-height:1.7;
+  }
 </style>
 </head>
 <body>
@@ -577,6 +665,97 @@
   <p class="footnote">
     本工具使用 Cockcroft-Gault 公式估算腎功能 (CrCl = [(140-年齡) × 體重(kg) × (0.85 女性)] / (72 × Cr))，僅供臨床參考；分期建議仍應以標準化 eGFR (如 CKD-EPI) 與重複檢測之 UACR 為準。配色依據 KDIGO 2012 CKD 預後風險分類 (綠/黃/橙/紅)。藥物建議規則為使用者自訂之簡化邏輯，不取代臨床指引與專業判斷，所有建議用藥仍須評估腎功能調整劑量與個別禁忌症。
   </p>
+
+  <div class="ref-block">
+    <div class="lab">藥物使用條件與健保給付條件參考</div>
+
+    <details class="ref-item">
+      <summary>ACEi / ARB<span class="ref-caret">▸</span></summary>
+      <div class="ref-body">
+        <span class="dd-label">常用劑量上限</span>
+        <ul class="dd-list">
+          <li><span class="dd-bullet">•</span><span class="dd-text">Losartan 最高 100mg QD</span></li>
+          <li><span class="dd-bullet">•</span><span class="dd-text">Valsartan 最高 320mg QD</span></li>
+          <li><span class="dd-bullet">•</span><span class="dd-text">Telmisartan 最高 80mg QD</span></li>
+          <li><span class="dd-bullet">•</span><span class="dd-text">Irbesartan 最高 300mg QD</span></li>
+        </ul>
+        <span class="dd-label">使用條件</span>
+        <div class="ref-note">腎功能下降不需因 eGFR 降低而預先減量（KDIGO 明確強調）；劑量調整主要依血壓、血鉀、肌酸酐反應而定。腎動脈狹窄為禁忌；有症狀低血壓者不建議使用。</div>
+        <span class="dd-label">健保給付條件 <span class="ref-status covered">健保全額給付</span></span>
+        <div class="ref-note">屬常規降血壓／蛋白尿治療用藥，健保廣泛給付，無須專案申請或加入特殊照護方案；依適應症（高血壓、蛋白尿性腎病變等）常規處方即可。</div>
+      </div>
+    </details>
+
+    <details class="ref-item">
+      <summary>SGLT2 抑制劑（Dapagliflozin／Empagliflozin）<span class="ref-caret">▸</span></summary>
+      <div class="ref-body">
+        <span class="dd-label">常用劑量</span>
+        <ul class="dd-list">
+          <li><span class="dd-bullet">•</span><span class="dd-text">Dapagliflozin 10mg QD</span></li>
+          <li><span class="dd-bullet">•</span><span class="dd-text">Empagliflozin 10mg QD</span></li>
+        </ul>
+        <div class="ref-note">固定劑量，不需因腎功能調整；CrCl &lt;20 不建議啟用。第一型糖尿病、ADPKD、泌尿道感染為排除條件。</div>
+        <span class="dd-label">健保給付條件 <span class="ref-status covered">限特定方案</span></span>
+        <div class="ref-note">
+          <strong>1. 慢性收縮性心衰竭</strong><br>
+          (1) LVEF≦40%：NYHA 分級第二至四級；左心室收縮功能不全（初次使用須檢附一年內標準心臟功能檢查 LVEF 數值）；經 ACEI 或 ARB 穩定劑量治療，並合併 β-阻斷劑最大可耐受劑量已達 4 週以上，或因禁忌無法使用 β-阻斷劑，仍有心衰竭症狀者。<br>
+          (2) 41%≦LVEF≦49%：同上條件，另須符合過去曾有心臟衰竭住院病史或經心臟專科醫師診斷為心衰竭者。<br><br>
+          <strong>2. 慢性腎臟病</strong><br>
+          限用於參加「初期慢性腎臟病照護整合方案」或「Pre-ESRD 之病人照護與衛教計畫」之病人，應完全符合：
+          <ol class="nhi-ol">
+            <li>接受治療前應穩定接受最大耐受劑量的 ACEI 或 ARB 至少 4 週</li>
+            <li>起始治療 eGFR ≧25 且 ≦60 mL/min/1.73m²</li>
+            <li>uACR ≧200 且 ≦5000 mg/g</li>
+            <li>須排除：第1型糖尿病；多囊腎、紅斑性狼瘡相關腎病或 ANCA 相關血管炎；六個月內化療／免疫抑制治療；器官移植病史；急性心肌梗塞／不穩定型心絞痛／中風或12週內 TIA；12週內冠狀動脈血運重建術</li>
+            <li>使用後 eGFR 下降至 &lt;15 mL/min/1.73m²，應予停藥</li>
+          </ol>
+          <strong>3. 處方限制</strong>：每日最多處方 1 粒。
+        </div>
+      </div>
+    </details>
+
+    <details class="ref-item">
+      <summary>Finerenone<span class="ref-caret">▸</span></summary>
+      <div class="ref-body">
+        <span class="dd-label">建議起始劑量（依 eGFR／CrCl）</span>
+        <ul class="dd-list">
+          <li><span class="dd-bullet">•</span><span class="dd-text">eGFR ≥60：20mg QD</span></li>
+          <li><span class="dd-bullet">•</span><span class="dd-text">eGFR 25–59：10mg QD</span></li>
+          <li><span class="dd-bullet">•</span><span class="dd-text">eGFR &lt;25：不建議使用</span></li>
+        </ul>
+        <span class="dd-label">臨床使用條件</span>
+        <div class="ref-note">
+          T2DM 合併 CKD、白蛋白尿 A2 或 A3（UACR ≥30 mg/g）、已達最大耐受劑量 ACEi/ARB、血清鉀正常（起始建議 K⁺ ≤5.0 mmol/L）。<br>
+          血鉀監測：K⁺ ≤4.8 可開始／增量至 20mg；K⁺ 4.9–5.5 維持劑量並每4個月監測；K⁺ &gt;5.5 須暫停，恢復 ≤5.5 後以 10mg QD 重新開始。
+        </div>
+        <span class="dd-label">健保給付條件 <span class="ref-status cash">目前尚未給付・須自費</span></span>
+        <div class="ref-note">
+          Finerenone（Kerendia）目前尚未納入台灣全民健保藥物給付項目，病人須自費使用。財團法人醫藥品查驗中心已完成醫療科技評估並提出建議給付條件草案，但截至本工具更新時點尚未正式公告收載。實際給付狀態請以健保署最新公告（藥物給付項目及支付標準）為準，建議處方前再次確認。
+        </div>
+      </div>
+    </details>
+
+    <details class="ref-item">
+      <summary>GLP-1 受體促效劑（GLP-1RA）<span class="ref-caret">▸</span></summary>
+      <div class="ref-body">
+        <span class="dd-label">常用劑量</span>
+        <ul class="dd-list">
+          <li><span class="dd-bullet">•</span><span class="dd-text">Semaglutide（注射）：起始 0.25mg SC QW，titrate 至 1.0mg 或 2.0mg QW</span></li>
+          <li><span class="dd-bullet">•</span><span class="dd-text">Semaglutide（口服）：起始 3mg QD，titrate 至 7mg 或 14mg QD</span></li>
+          <li><span class="dd-bullet">•</span><span class="dd-text">Dulaglutide：0.75–1.5mg SC QW，可增至 4.5mg</span></li>
+          <li><span class="dd-bullet">•</span><span class="dd-text">Liraglutide：0.6mg QD，titrate 至 1.8mg QD</span></li>
+        </ul>
+        <span class="dd-label">健保給付條件 <span class="ref-status covered">限特定條件</span></span>
+        <div class="ref-note">
+          <strong>1. 適用對象（109/5/1）</strong>：限用於已接受過最大耐受劑量的 metformin 及/或 sulfonylurea 類藥物，且併用下列藥品之一持續 6 個月之後，HbA1c 仍高於 8.5% 以上之第二型糖尿病患者：SGLT-2 抑制劑／DPP-4 抑制劑／SGLT-2 合併 DPP-4 複方／Insulin。<br>
+          <strong>2. 併用條件</strong>：與口服降血糖藥物及/或基礎胰島素併用時，血糖仍未達理想控制。<br>
+          <strong>3. 重大心血管事件病人（109/12/1）</strong>：曾發生心肌梗塞、接受血管再通術、缺血性腦中風等病人，於最大耐受劑量 metformin 後仍無法理想控制血糖，可考慮不須先使用其他口服降血糖藥品即改用 liraglutide、dulaglutide 或 semaglutide。<br>
+          <strong>4. 併用限制</strong>：不得與 DPP-4 抑制劑、SGLT-2 抑制劑併用。<br>
+          <strong>5. 過渡條款（109/8/1）</strong>：109年5月1日前已依生效前給付規定使用者，得繼續使用原藥物至醫師更新處方內容。
+        </div>
+      </div>
+    </details>
+  </div>
 </div>
 
 <script>
@@ -876,8 +1055,8 @@ function renderDrugs(gCat, aCat, crcl, c){
   }
   if(c.htn) addRec('ACEi/ARB','高血壓');
   if(c.t2dm) addRec('SGLT2 抑制劑','第二型糖尿病');
-  if(aCat==='A3' && c.t2dm && c.maxAceiArb){
-    addRec('Finerenone','A3 + 第二型糖尿病 + 已達最大劑量 ACEi/ARB');
+  if((aCat==='A2' || aCat==='A3') && c.t2dm && c.maxAceiArb){
+    addRec('Finerenone', `${aCat} + 第二型糖尿病 + 已達最大劑量 ACEi/ARB`);
   }
   if(c.t2dm && c.maxMetSglt2){
     addRec('GLP-1RA','第二型糖尿病 + 已達最大劑量 Metformin 與 SGLT2');
@@ -890,6 +1069,7 @@ function renderDrugs(gCat, aCat, crcl, c){
   if(c.hypo) addExcl('ACEi/ARB','有症狀低血壓');
   if(c.ras) addExcl('ACEi/ARB','腎動脈狹窄（禁忌）');
   if(crcl < 20) addExcl('SGLT2 抑制劑','CrCl < 20');
+  if(crcl < 25) addExcl('Finerenone','CrCl < 25（低於起始用藥門檻）');
 
   const allDrugs = [...new Set([...Object.keys(reasons), ...Object.keys(excluded)])];
 
@@ -903,7 +1083,7 @@ function renderDrugs(gCat, aCat, crcl, c){
         const isEgfr = excluded[drug].some(r=>r.includes('CrCl'));
         let statusText = '不建議使用';
         if(isRAS) statusText = '禁用';
-        if(isEgfr && drug==='SGLT2 抑制劑') statusText = '不啟用';
+        if(isEgfr && (drug==='SGLT2 抑制劑' || drug==='Finerenone')) statusText = '不啟用';
         html = `<div class="drug-line">
           <span class="drug-name">${drug}</span>
           <span class="drug-status status-excluded">${statusText}</span>
